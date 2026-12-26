@@ -1,3 +1,8 @@
+## AI DISCLOSURE:
+
+## This is a fork of Dynmap 3.7-beta-6 **WHICH I HAVE USED AI TO** patch a bug where the console flooded with `java.lang.ArrayIndexOutOfBoundsException:` and `[dynmap] Error while raytracing tile:` errors in the server console. This bug patch fixes blocks not being mapped if they're at Y=255.
+
+
 # Dynmap®  - dynamic web maps for Minecraft servers
 
 # Jump around the README
