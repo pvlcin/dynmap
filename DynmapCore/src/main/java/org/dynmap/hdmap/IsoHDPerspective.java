@@ -156,16 +156,25 @@ public class IsoHDPerspective implements HDPerspective {
             scalemodels = HDBlockModels.getModelsForScale(basemodscale << scaled);
         }
         
-        private final void updateSemitransparentLight(LightLevels ll) {
-        	int emitted = 0, sky = 0;
-        	for(int i = 0; i < semi_steps.length; i++) {
-        		int emit_sky_light = mapiter.getBlockLight(semi_steps[i]);
-        		if ((emit_sky_light >> 8) > emitted) emitted = (emit_sky_light >> 8);
-        		if ((emit_sky_light & 0xF) > sky) sky = (emit_sky_light & 0xF);
-        	}
-        	ll.sky = sky;
-        	ll.emitted = emitted;
-        }
+		private final void updateSemitransparentLight(LightLevels ll) {
+			int emitted = 0, sky = 0;
+			int currentY = mapiter.getY();	
+			
+			for(int i = 0; i < semi_steps.length; i++) {
+				if ((semi_steps[i] == BlockStep.Y_PLUS) &&
+						(currentY >= worldheight - 1)) {
+					if (!isnether) sky = 15;
+					continue;
+				}
+	
+				int emit_sky_light = mapiter.getBlockLight(semi_steps[i]);
+				if ((emit_sky_light >> 8) > emitted) emitted = (emit_sky_light >> 8);
+				if ((emit_sky_light & 0xF) > sky) sky = (emit_sky_light & 0xF);
+			}
+
+			ll.sky = sky;
+			ll.emitted = emitted;
+		}
         /**
          * Update sky and emitted light 
          */
