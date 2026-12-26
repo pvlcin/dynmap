@@ -193,12 +193,6 @@ public class IsoHDPerspective implements HDPerspective {
 					ll.sky = emit_sky_light & 0xF;
 					ll.emitted = emit_sky_light >> 8;
 				}
-        			else {
-                		mapiter.unstepPosition(laststep);  /* Back up to block we entered on */
-                		updateSemitransparentLight(ll);
-                		mapiter.stepPosition(laststep);
-        			}
-        			break;
             	case SEMITRANSPARENT:
             		updateSemitransparentLight(ll);
             		break;
