@@ -178,19 +178,20 @@ public class IsoHDPerspective implements HDPerspective {
             		ll.emitted = mapiter.getBlockEmittedLight();
             		break;
             	case OPAQUE:
-        			if (HDBlockStateTextureMap.getTransparency(lastblocktype) != BlockTransparency.SEMITRANSPARENT) {
-						BlockStep lightstep = laststep.opposite();
+				BlockStep lightstep = laststep.opposite();
 
-						if (((lightstep == BlockStep.Y_MINUS) && (y <= mapiter.getWorldYMin())) ||
-						((lightstep == BlockStep.Y_PLUS) && (y >= worldheight - 1))) {
-						ll.sky = mapiter.getBlockSkyLight();
-						ll.emitted = mapiter.getBlockEmittedLight();
-					}
-					else {
-						int emit_sky_light = mapiter.getBlockLight(lightstep);
-						ll.sky = emit_sky_light & 0xF;
-						ll.emitted = emit_sky_light >> 8;
-					}
+				if ((lightstep == BlockStep.Y_PLUS) && (y >= worldheight - 1)) {
+					ll.sky = isnether ? 0 : 15;
+					ll.emitted = mapiter.getBlockEmittedLight();
+				}
+				else if ((lightstep == BlockStep.Y_MINUS) && (y <= mapiter.getWorldYMin())) {
+					ll.sky = mapiter.getBlockSkyLight();
+					ll.emitted = mapiter.getBlockEmittedLight();
+				}
+				else {
+					int emit_sky_light = mapiter.getBlockLight(lightstep);
+					ll.sky = emit_sky_light & 0xF;
+					ll.emitted = emit_sky_light >> 8;
 				}
         			else {
                 		mapiter.unstepPosition(laststep);  /* Back up to block we entered on */
@@ -219,11 +220,16 @@ public class IsoHDPerspective implements HDPerspective {
          */
         @Override
         public final void getLightLevelsAtStep(BlockStep step, LightLevels ll) {
-            if(((step == BlockStep.Y_MINUS) && (y == 0)) ||
-                    ((step == BlockStep.Y_PLUS) && (y == worldheight - 1))) {
-                getLightLevels(ll);
-                return;
-            }
+			if ((step == BlockStep.Y_MINUS) && (y == 0)) {
+				getLightLevels(ll);
+				return;
+				}
+
+			if ((step == BlockStep.Y_PLUS) && (y >= worldheight - 1)) {
+				ll.sky = isnether ? 0 : 15;
+				ll.emitted = mapiter.getBlockEmittedLight();
+			return;
+			}
             BlockStep blast = laststep;
             mapiter.stepPosition(step);
             laststep = blast;
