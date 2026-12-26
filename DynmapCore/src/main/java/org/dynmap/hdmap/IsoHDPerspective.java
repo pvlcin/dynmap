@@ -179,10 +179,19 @@ public class IsoHDPerspective implements HDPerspective {
             		break;
             	case OPAQUE:
         			if (HDBlockStateTextureMap.getTransparency(lastblocktype) != BlockTransparency.SEMITRANSPARENT) {
-        				int emit_sky_light = mapiter.getBlockLight(laststep.opposite());
-            		    ll.sky = emit_sky_light & 0xF;
-            		    ll.emitted = emit_sky_light >> 8;
-        			}
+						BlockStep lightstep = laststep.opposite();
+
+						if (((lightstep == BlockStep.Y_MINUS) && (y <= mapiter.getWorldYMin())) ||
+						((lightstep == BlockStep.Y_PLUS) && (y >= worldheight - 1))) {
+						ll.sky = mapiter.getBlockSkyLight();
+						ll.emitted = mapiter.getBlockEmittedLight();
+					}
+					else {
+						int emit_sky_light = mapiter.getBlockLight(lightstep);
+						ll.sky = emit_sky_light & 0xF;
+						ll.emitted = emit_sky_light >> 8;
+					}
+				}
         			else {
                 		mapiter.unstepPosition(laststep);  /* Back up to block we entered on */
                 		updateSemitransparentLight(ll);
